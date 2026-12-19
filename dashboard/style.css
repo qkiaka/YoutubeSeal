@@ -71,3 +71,33 @@ body[data-stage]{background:radial-gradient(ellipse at 88% 0%,color-mix(in srgb,
 @keyframes gate-orbit{to{transform:rotate(360deg)}}
 @media(max-width:650px){.first-seal-gate{margin:22px auto;padding:26px 18px}.gate-steps{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.gate-orbit{animation:none}}
+
+
+/* Lightweight 2.5D planet layers: CSS only, no canvas or WebGL. */
+.planet-scene{perspective:700px}
+.planet{transform-style:preserve-3d}
+.planet-symbol{position:relative;z-index:3;text-shadow:0 0 12px #fff9}
+.planet-clouds{position:absolute;inset:0;border-radius:50%;z-index:2;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 22% 36%,#ffffff55 0 8%,transparent 19%),
+    radial-gradient(ellipse at 72% 28%,#ffffff44 0 7%,transparent 18%),
+    radial-gradient(ellipse at 58% 72%,#ffffff38 0 9%,transparent 20%),
+    repeating-linear-gradient(105deg,transparent 0 23px,#ffffff12 24px 29px,transparent 30px 48px);
+  opacity:.38;mix-blend-mode:screen;animation:planet-cloud-drift 34s linear infinite}
+.planet-moon{display:none;position:absolute;z-index:0;width:22px;height:22px;left:calc(50% + 92px);top:calc(50% - 68px);border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#fff,#c7d4df 45%,#71849a 78%);box-shadow:0 0 14px #c9e6ff88}
+.planet-ring{display:none;position:absolute;left:50%;top:48%;width:218px;height:76px;border:8px solid var(--accent);border-left-color:color-mix(in srgb,var(--accent) 28%,transparent);border-right-color:color-mix(in srgb,var(--accent) 55%,transparent);border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg);pointer-events:none}
+.planet-ring-back{z-index:0;clip-path:inset(0 0 48% 0);opacity:.6}
+.planet-ring-front{z-index:2;clip-path:inset(50% 0 0 0);opacity:.9;filter:drop-shadow(0 0 5px var(--accent))}
+.planet-aurora{display:none;position:absolute;z-index:2;inset:12% 18%;border-radius:50%;pointer-events:none;
+  background:linear-gradient(125deg,transparent 28%,#8affdf22 40%,#b5fff055 48%,#8affdf18 57%,transparent 70%);
+  filter:blur(8px);mix-blend-mode:screen;animation:aurora-breathe 7s ease-in-out infinite alternate}
+.planet-scene[data-stage="6"] .planet-ring,.planet-scene[data-stage="7"] .planet-ring,.planet-scene[data-stage="8"] .planet-ring,.planet-scene[data-stage="9"] .planet-ring,.planet-scene[data-stage="10"] .planet-ring{display:block}
+.planet-scene[data-stage="7"] .planet-moon,.planet-scene[data-stage="8"] .planet-moon,.planet-scene[data-stage="9"] .planet-moon,.planet-scene[data-stage="10"] .planet-moon{display:block}
+.planet-scene[data-stage="8"] .planet-aurora,.planet-scene[data-stage="9"] .planet-aurora,.planet-scene[data-stage="10"] .planet-aurora{display:block}
+.planet-scene[data-stage="9"] .planet-moon,.planet-scene[data-stage="10"] .planet-moon{width:30px;height:30px;left:calc(50% + 105px);top:calc(50% - 78px)}
+.planet-scene[data-stage="10"] .planet-ring{width:242px;height:88px;border-width:10px}
+@keyframes planet-cloud-drift{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes aurora-breathe{from{opacity:.35;transform:scale(.94) rotate(-8deg)}to{opacity:.9;transform:scale(1.08) rotate(8deg)}}
+@media(max-width:650px){.planet-ring{width:190px;height:68px}.planet-scene[data-stage="10"] .planet-ring{width:210px}}
+@media(prefers-reduced-motion:reduce){.planet-clouds,.planet-aurora{animation:none!important}}
