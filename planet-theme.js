@@ -13,7 +13,7 @@
     document.body.dataset.stage = String(stage);
     document.body.dataset.level = String(safeLevel);
     document.body.dataset.stageName = STAGES[stage - 1];
-    document.querySelectorAll(".planet-scene").forEach(scene => {
+    document.querySelectorAll(".planet-scene, .planet-mini-scene").forEach(scene => {
       scene.dataset.stage = String(stage);
       scene.dataset.stageName = STAGES[stage - 1];
     });
