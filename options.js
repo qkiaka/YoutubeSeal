@@ -23,7 +23,6 @@ async function authAction(type){
   await renderCheat();
 }
 document.getElementById("loginBtn").addEventListener("click",()=>authAction("AUTH_LOGIN"));
-document.getElementById("signupBtn").addEventListener("click",()=>authAction("AUTH_SIGNUP"));
 document.getElementById("logoutBtn").addEventListener("click",async()=>{const r=await send({type:"AUTH_LOGOUT"});document.getElementById("authMessage").textContent=r?.ok?"ログアウトしました。":r?.error;await renderAuth();await renderCheat();});
 
 async function renderCheat(){
