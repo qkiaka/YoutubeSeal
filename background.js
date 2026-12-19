@@ -167,6 +167,21 @@ async function setTestPlanetValue(field, value) {
   return {ok:true};
 }
 
+async function resetTestPlanet() {
+  const {token,userId} = await requireTestAdmin();
+  const rows = await sbRequest(
+    "/rest/v1/ys_planets?user_id=eq." + encodeURIComponent(userId),
+    {
+      method:"PATCH",
+      headers:{"Prefer":"return=representation"},
+      body:JSON.stringify({growth_points:0,level:1,updated_at:new Date().toISOString()})
+    },
+    token
+  );
+  if (!rows?.length) throw new Error("惑星データをリセットできませんでした。");
+  return {ok:true,growthPoints:0,level:1};
+}
+
 async function getAuthState() {
   const {authSession}=await getState();
   if (authSession?.user?.email?.toLowerCase() !== DEMO_ALLOWED_EMAIL) {
@@ -230,6 +245,7 @@ chrome.runtime.onMessage.addListener((msg,sender,sendResponse)=>{
         case "CHEAT_FINISH_SESSION": sendResponse(await finishTestSession(msg.status||"completed")); break;
         case "CHEAT_SET_GROWTH_POINTS": sendResponse(await setTestPlanetValue("growth_points",msg.value)); break;
         case "CHEAT_SET_LEVEL": sendResponse(await setTestPlanetValue("level",msg.value)); break;
+        case "CHEAT_RESET_PLANET": sendResponse(await resetTestPlanet()); break;
         case "AUTH_SIGNUP": {
           sendResponse({ok:false,error:"New account registration is temporarily disabled for the project presentation."});
           break;
