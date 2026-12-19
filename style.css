@@ -133,3 +133,21 @@ body[data-stage="8"] .planet-mini-orb{background:radial-gradient(circle at 30% 2
 body[data-stage="9"] .planet-mini-orb{background:radial-gradient(circle at 30% 25%,#f4d8ff,#9b76c6 55%,#3c356e)}
 body[data-stage="10"] .planet-mini-orb{background:radial-gradient(circle at 30% 25%,#fff5c7,#d4a75e 35%,#4f8d88 70%,#283c68)}
 @keyframes ys-planet-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+
+/* Stage-aware extension planet scene: atmosphere, orbital rings and satellites. */
+.planet-mini-scene{position:relative;isolation:isolate;overflow:hidden;transition:background 1s ease,border-color 1s ease}
+.planet-mini-scene::before{content:"";position:absolute;width:3px;height:3px;right:18%;top:18%;border-radius:50%;background:#fff;box-shadow:-30px 34px 0 1px #fff9,-110px 8px 0 #fff8,-75px 52px 0 #fff8;animation:ys-stars 8s ease-in-out infinite alternate;pointer-events:none}
+.planet-mini-orb{z-index:1}
+.planet-mini-orb::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid #c9efff55;box-shadow:0 0 12px 3px var(--theme-glow);pointer-events:none;transition:all .8s ease}
+body[data-stage="1"] .planet-mini-scene{background:linear-gradient(110deg,#8a806f22,#ffffff05)}
+body[data-stage="2"] .planet-mini-scene{background:linear-gradient(110deg,#4386ad44,#ffffff05)}
+body[data-stage="3"] .planet-mini-scene{background:linear-gradient(110deg,#399b8544,#ffffff05)}
+body[data-stage="4"] .planet-mini-scene{background:linear-gradient(110deg,#9875b944,#ffffff05)}
+body[data-stage="5"] .planet-mini-scene{background:linear-gradient(110deg,#d29b6544,#ffffff05)}
+body[data-stage="6"] .planet-mini-orb::before,body[data-stage="7"] .planet-mini-orb::before,body[data-stage="8"] .planet-mini-orb::before,body[data-stage="9"] .planet-mini-orb::before,body[data-stage="10"] .planet-mini-orb::before{inset:8px -19px;border-color:#e6d4ff;transform:rotate(-24deg);opacity:.9}
+body[data-stage="7"] .planet-mini-orb::before,body[data-stage="8"] .planet-mini-orb::before,body[data-stage="9"] .planet-mini-orb::before,body[data-stage="10"] .planet-mini-orb::before{inset:5px -23px}
+body[data-stage="8"] .planet-mini-orb::after,body[data-stage="9"] .planet-mini-orb::after,body[data-stage="10"] .planet-mini-orb::after{border-color:#a7ffe8aa;box-shadow:0 0 18px 6px #79ffe055}
+body[data-stage="9"] .planet-mini-orb{filter:saturate(1.18)}
+body[data-stage="10"] .planet-mini-orb{filter:saturate(1.35) brightness(1.12)}
+@media(prefers-reduced-motion:reduce){.planet-mini-scene::before{animation:none!important}}
