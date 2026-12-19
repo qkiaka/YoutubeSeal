@@ -165,6 +165,5 @@ function go(page){
   document.querySelectorAll(".nav").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
   $("page-title").textContent=({home:"Your planet",history:"Seal history",friends:"Friends"})[page]||"YoutubeSeal";
 }
-$("signup").hidden = true;
 $("auth-message").textContent = "Presentation mode: only the project owner's account is enabled.";
 connectExistingSession();
