@@ -1,5 +1,6 @@
 const SUPABASE_URL = "https://htpjpdagmbkkoqotdgzt.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ov9YvLEofcISee8BcKoc5g_EqZSOxvm";
+const DEMO_ALLOWED_EMAIL = "585422@tokyo.soka.ed.jp";
 const SESSION_KEY = "youtubeseal-web-auth-v1";
 let authSession = readSession();
 let profile = null, planet = null, sessions = [];
@@ -30,14 +31,14 @@ async function accessToken(){
   return authSession.access_token;
 }
 async function signIn(email,password){
+  if (String(email || "").trim().toLowerCase() !== DEMO_ALLOWED_EMAIL) {
+    throw new Error("Temporary demo mode: please use the project owner's account.");
+  }
   const result=await api("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});
   saveSession(result);
 }
-async function signUp(email,password){
-  const result=await api("/auth/v1/signup",{method:"POST",body:JSON.stringify({email,password})});
-  if(result?.access_token) saveSession(result);
-  else return {confirmation:true};
-  return {confirmation:false};
+async function signUp(){
+  throw new Error("New account registration is temporarily disabled for the project presentation.");
 }
 async function signOut(){
   try{const token=await accessToken();if(token) await api("/auth/v1/logout",{method:"POST"},token);}finally{clearSession();}
@@ -135,6 +136,11 @@ function showSignedOut(){
   $("user-name").textContent="Not signed in";$("user-email").textContent="Connect your account";$("avatar").textContent="?";
 }
 async function connectExistingSession(){
+  if (authSession?.user?.email?.toLowerCase() !== DEMO_ALLOWED_EMAIL) {
+    clearSession();
+    showSignedOut();
+    return;
+  }
   if(!authSession?.refresh_token){showSignedOut();return;}
   try{await loadData();showSignedIn();}catch(error){clearSession();showSignedOut();$("auth-message").textContent="Could not load account data: "+error.message;}
 }
@@ -159,4 +165,6 @@ function go(page){
   document.querySelectorAll(".nav").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
   $("page-title").textContent=({home:"Your planet",history:"Seal history",friends:"Friends"})[page]||"YoutubeSeal";
 }
+$("signup").hidden = true;
+$("auth-message").textContent = "Presentation mode: only the project owner's account is enabled.";
 connectExistingSession();
