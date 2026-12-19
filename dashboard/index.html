@@ -55,7 +55,18 @@
           <div class="hero-grid">
             <article class="card planet-card">
               <div class="card-heading"><div><span class="eyebrow">YOUR WORLD</span><h2 id="planet-name">Your planet</h2></div><span class="tag" id="planet-level">Level 1</span></div>
-              <div class="planet-scene"><div class="orbit"></div><div class="planet"><span>✦</span></div><p>A small world, growing at your pace.</p></div>
+              <div class="planet-scene" role="img" aria-label="Your evolving fantasy planet">
+                <div class="orbit" aria-hidden="true"></div>
+                <div class="planet-moon" aria-hidden="true"></div>
+                <div class="planet-ring planet-ring-back" aria-hidden="true"></div>
+                <div class="planet" aria-hidden="true">
+                  <span class="planet-symbol">✦</span>
+                  <span class="planet-clouds"></span>
+                </div>
+                <div class="planet-ring planet-ring-front" aria-hidden="true"></div>
+                <div class="planet-aurora" aria-hidden="true"></div>
+                <p>A small world, growing at your pace.</p>
+              </div>
               <div class="planet-data"><div><span>Growth points</span><strong id="growth-points">0</strong></div><div><span>Planet level</span><strong id="level-number">1</strong></div></div>
               <p class="subtle" id="growth-note">These values are read directly from your Planetube database.</p>
             </article>
