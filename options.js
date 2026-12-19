@@ -50,6 +50,11 @@ document.getElementById("completeTestBtn").addEventListener("click",()=>cheatAct
 document.getElementById("cancelTestBtn").addEventListener("click",()=>cheatAction("CHEAT_FINISH_SESSION",{status:"cancelled"}));
 document.getElementById("setGrowthBtn").addEventListener("click",()=>cheatAction("CHEAT_SET_GROWTH_POINTS",{value:document.getElementById("cheatGrowthPoints").value}));
 document.getElementById("setLevelBtn").addEventListener("click",()=>cheatAction("CHEAT_SET_LEVEL",{value:document.getElementById("cheatLevel").value}));
+document.getElementById("resetPlanetBtn").addEventListener("click",async()=>{
+  const confirmed=confirm("Reset your planet to Level 1 and 0 Growth Points? Your account and session history will not be changed.");
+  if(!confirmed) return;
+  await cheatAction("CHEAT_RESET_PLANET");
+});
 
 async function render(){
   const state=await send({type:"GET_STATE"});
