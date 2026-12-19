@@ -3,6 +3,7 @@ const SUPABASE_KEY = "sb_publishable_ov9YvLEofcISee8BcKoc5g_EqZSOxvm";
 const SESSION_KEY = "youtubeseal-web-auth-v1";
 let authSession = readSession();
 let profile = null, planet = null, sessions = [];
+let hasStartedSealing = false;
 
 function $(id){ return document.getElementById(id); }
 function readSession(){ try{return JSON.parse(localStorage.getItem(SESSION_KEY)||"null");}catch{return null;} }
@@ -53,13 +54,16 @@ async function loadData(){
     api("/rest/v1/ys_seal_sessions?select=id,started_at,ended_at,planned_duration_minutes,status,created_at,is_test&user_id=eq."+uid+"&order=started_at.desc&limit=100",{},token)
   ]);
   profile=profiles?.[0]||null; planet=planets?.[0]||null; sessions=rows||[];
+  // Only a real extension session unlocks the dashboard. Cheat/test sessions do not count.
+  hasStartedSealing=sessions.some(row=>row.is_test!==true);
   if(!profile){
     await api("/rest/v1/ys_profiles",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates"},body:JSON.stringify({user_id:user.id})},token);
     profile={user_id:user.id,display_name:null};
   }
-  if(!planet){
+  if(hasStartedSealing&&!planet){
     await api("/rest/v1/ys_planets",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates"},body:JSON.stringify({user_id:user.id})},token);
-    planet={growth_points:0,level:1};
+    const created=await api("/rest/v1/ys_planets?select=user_id,growth_points,level,updated_at&user_id=eq."+uid,{},token);
+    planet=created?.[0]||{growth_points:0,level:1};
   }
   renderData();
 }
@@ -84,6 +88,14 @@ function sessionMarkup(row){
   return `<div class="session-row"><div class="session-icon">${row.status==="completed"?"✦":row.status==="active"?"◷":"○"}</div><div class="session-main"><strong>${safe(statusLabel(row.status))} commitment ${testTag}</strong><small>Started: ${safe(formatDate(row.started_at))}</small><small>${row.ended_at?"Ended: "+safe(formatDate(row.ended_at)):"Not ended yet"}</small></div><div class="session-meta"><b>${formatDuration(mins)}</b><small>of ${Number(row.planned_duration_minutes)||0} min planned</small></div></div>`;
 }
 function renderData(){
+  const gate=$("first-seal-gate"), content=$("unlocked-dashboard");
+  if(!hasStartedSealing){
+    gate.hidden=false; content.hidden=true;
+    document.querySelectorAll(".nav").forEach(button=>{button.disabled=true;button.classList.add("locked");});
+    return;
+  }
+  gate.hidden=true; content.hidden=false;
+  document.querySelectorAll(".nav").forEach(button=>{button.disabled=false;button.classList.remove("locked");});
   const email=authSession.user?.email||"Signed in";
   const displayName=profile?.display_name||email.split("@")[0];
   $("user-name").textContent=displayName;
@@ -137,10 +149,12 @@ $("signup").addEventListener("click",async()=>{
   catch(error){$("auth-message").textContent="Account creation failed: "+error.message;}
 });
 $("logout").addEventListener("click",async()=>{try{await signOut();}catch(error){console.warn(error);}showSignedOut();});
+$("gate-refresh").addEventListener("click",async()=>{const btn=$("gate-refresh");btn.disabled=true;try{await loadData();}catch(error){$("auth-message").textContent="Could not refresh: "+error.message;}finally{btn.disabled=false;}});
 $("refresh").addEventListener("click",async()=>{const btn=$("refresh");btn.disabled=true;try{await loadData();}catch(error){$("connection").textContent="Sync error";$("auth-message").textContent=error.message;}finally{btn.disabled=false;}});
 document.querySelectorAll(".nav").forEach(button=>button.addEventListener("click",()=>go(button.dataset.page)));
 document.querySelectorAll("[data-go]").forEach(button=>button.addEventListener("click",()=>go(button.dataset.go)));
 function go(page){
+  if(!hasStartedSealing) return;
   document.querySelectorAll(".page").forEach(el=>el.classList.toggle("active",el.id==="page-"+page));
   document.querySelectorAll(".nav").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
   $("page-title").textContent=({home:"Your planet",history:"Seal history",friends:"Friends"})[page]||"YoutubeSeal";
