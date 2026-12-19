@@ -1,6 +1,8 @@
 const COOLDOWN_MS = 48 * 60 * 60 * 1000;
 const SUPABASE_URL = "https://htpjpdagmbkkoqotdgzt.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ov9YvLEofcISee8BcKoc5g_EqZSOxvm";
+// Temporary presentation mode: only the owner's existing account may sign in.
+const DEMO_ALLOWED_EMAIL = "585422@tokyo.soka.ed.jp";
 
 async function getState() {
   return chrome.storage.local.get(["lockEndDate","codeHash","pendingUnlock","setupDone","sessionStartedAt","plannedDurationMinutes","cloudSessionId","authSession"]);
@@ -49,6 +51,9 @@ async function currentToken() {
   return refreshed.access_token;
 }
 async function saveAuthSession(session) {
+  if (session?.user?.email?.toLowerCase() !== DEMO_ALLOWED_EMAIL) {
+    throw new Error("Temporary demo mode: only the project owner's account can be used.");
+  }
   if(!session?.access_token) return {needsEmailConfirmation:true};
   await setState({authSession:{...session,expires_at:Date.now()+(session.expires_in||3600)*1000}});
   const token=session.access_token, userId=session.user?.id;
@@ -164,6 +169,10 @@ async function setTestPlanetValue(field, value) {
 
 async function getAuthState() {
   const {authSession}=await getState();
+  if (authSession?.user?.email?.toLowerCase() !== DEMO_ALLOWED_EMAIL) {
+    if (authSession) await setState({authSession:null});
+    return {signedIn:false,email:null};
+  }
   return {signedIn:!!authSession?.access_token,email:authSession?.user?.email||null};
 }
 
@@ -222,10 +231,13 @@ chrome.runtime.onMessage.addListener((msg,sender,sendResponse)=>{
         case "CHEAT_SET_GROWTH_POINTS": sendResponse(await setTestPlanetValue("growth_points",msg.value)); break;
         case "CHEAT_SET_LEVEL": sendResponse(await setTestPlanetValue("level",msg.value)); break;
         case "AUTH_SIGNUP": {
-          const data=await sbRequest("/auth/v1/signup",{method:"POST",body:JSON.stringify({email:msg.email,password:msg.password})});
-          sendResponse(data?.access_token?await saveAuthSession(data):{ok:true,needsEmailConfirmation:true}); break;
+          sendResponse({ok:false,error:"New account registration is temporarily disabled for the project presentation."});
+          break;
         }
         case "AUTH_LOGIN": {
+          if (String(msg.email || "").trim().toLowerCase() !== DEMO_ALLOWED_EMAIL) {
+            throw new Error("Temporary demo mode: please use the project owner's account.");
+          }
           const data=await sbRequest("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:msg.email,password:msg.password})});
           sendResponse(await saveAuthSession(data)); break;
         }
